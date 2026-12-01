@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "blatui";
+@import "lenis/dist/lenis.css";
+
+/*
+  GLOBAL CSS CUSTOM PROPERTIES (DESIGN SYSTEM TOKENS & TUNING KNOBS)
+*/
+:root {
+    /* Surface & Text Palette Tokens */
+    --surface: #FDFCFB;
+    --color-bg: var(--surface);
+    --color-text: #111111;
+    --color-muted: #888888;
+    --color-border: #EAEAEA;
+
+    /* Typography Design Tokens */
+    --font-serif: 'Playfair Display', serif;
+    --font-sans: 'Instrument Sans', sans-serif;
+
+    /* Editorial Motion Easing */
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Image Corner Radius Scale */
+    --radius-image: 20px;
+
+    /* Hero Exit Runway Distance (Scroll height added to 100vh) */
+    --hero-exit-distance: 95vh;
+
+    /* Cover Sheet Rise Speed */
+    --sheet-speed: 1.6;
+
+    /* Entry Veil Parameters */
+    --veil-height: 12vh;
+    --veil-blur: 5px;
+
+    /* Required Breathing Room Between Canvas Bottom and Footer Top */
+    --footer-gap: 48px;
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --radius-image: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    :root {
+        --radius-image: 12px;
+        --hero-exit-distance: 0vh;
+    }
+}
+
+/*
+  LENIS SMOOTH SCROLL OVERRIDES
+  Explicitly disables native CSS scroll-behavior: smooth so it never fights Lenis inertia.
+*/
+html {
+    scroll-behavior: auto !important;
+}
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+/* Custom Tailwind Utility Layer Extensions */
+@layer utilities {
+    .font-serif { font-family: var(--font-serif); }
+    .font-sans { font-family: var(--font-sans); }
+    .will-change-transform { will-change: transform; }
+}
+
+/* Safari GPU rounded corner clipping fix */
+.rounded-image-wrapper {
+    border-radius: var(--radius-image);
+    overflow: hidden;
+    isolation: isolate;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* Initial Hero Exhibition Card Framing (prevents FOUC before GSAP mounts) */
+.hero-exhibition-frame {
+    clip-path: inset(12px round 16px);
+}
+
+@media (min-width: 768px) {
+    .hero-exhibition-frame {
+        clip-path: inset(24px round 22px);
+    }
+}
+
+/* Hard visual containment boundary without creating a scroll container */
+.parallax-clip-wrapper {
+    overflow: clip;
+    clip-path: inset(0);
+    isolation: isolate;
+}
+
+/* Scroll veil smooth opacity transition (GPU-composited) */
+#scroll-veil {
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.45s var(--ease-editorial);
+    pointer-events: none;
+}
+
+html.is-scrolling #scroll-veil {
+    opacity: 1;
+}
+
+/* Accessible focus-visible styles matching editorial theme */
+a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 4px;
+}
