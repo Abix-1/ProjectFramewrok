@@ -48,15 +48,32 @@
             >
                 <!-- Top Bar -->
                 <header class="flex items-center justify-between">
-                    <span class="font-serif text-xl md:text-2xl tracking-tight text-white/95">
+                    <a href="{{ route('home') }}" class="font-serif text-xl md:text-2xl tracking-tight text-white/95">
                         Güss &amp; Bjourdan.
-                    </span>
-                    <a
-                        href="{{ route('founders') }}"
-                        class="inline-flex items-center rounded-full bg-black/80 backdrop-blur-md px-5 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/95 hover:bg-black transition-colors duration-300"
-                    >
-                        Studio
                     </a>
+                    @auth
+                        <nav class="flex items-center gap-2" aria-label="Studio navigation">
+                            <a href="{{ route('admin.portfolio.index') }}" class="border border-white/60 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-black sm:px-5 sm:py-2.5">
+                                Manage portfolio
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="px-2 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-white sm:px-3">Log out</button>
+                            </form>
+                        </nav>
+                    @else
+                        <nav class="flex items-center gap-2" aria-label="Studio navigation">
+                            <a
+                                href="{{ route('founders') }}"
+                                class="inline-flex items-center rounded-full bg-black/80 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/95 backdrop-blur-md transition-colors hover:bg-black sm:px-5 sm:text-[11px] sm:tracking-[0.18em]"
+                            >
+                                Studio
+                            </a>
+                            <a href="{{ route('login') }}" class="border border-white/45 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/90 transition-colors hover:border-white hover:bg-white hover:text-black sm:px-5 sm:py-2.5 sm:tracking-[0.18em]">
+                                Login
+                            </a>
+                        </nav>
+                    @endauth
                 </header>
 
                 <!-- Center Display Title -->

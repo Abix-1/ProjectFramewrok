@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 
 // Import the controller responsible for retrieving portfolio data and rendering pages
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PortfolioItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,6 +21,23 @@ use App\Http\Controllers\PortfolioController;
 // ->name('home') provides a named reference so Blade templates can write route('home').
 Route::get('/', [PortfolioController::class, 'index'])->name('home');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
+});
+
 // GET /about -> Calls the 'about' method on PortfolioController.
 // ->name('founders') provides a named reference for the studio about/founders page.
 Route::get('/about', [PortfolioController::class, 'about'])->name('founders');
+
+Route::post('/logout', [AuthController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('portfolio', PortfolioItemController::class)
+        ->except('show')
+        ->parameters(['portfolio' => 'portfolioItem']);
+});

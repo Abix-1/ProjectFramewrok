@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\PortfolioItem;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
 class PortfolioService
@@ -14,7 +16,27 @@ class PortfolioService
      */
     public function getFeatured(): array
     {
-        return config('portfolio.featured', []);
+        $items = $this->databaseItems();
+
+        if ($items === null) {
+            return config('portfolio.featured', []);
+        }
+
+        $featured = $items->firstWhere('is_featured', true) ?? $items->first();
+
+        if (! $featured) {
+            return config('portfolio.featured', []);
+        }
+
+        return [
+            'id' => $featured->id,
+            'title' => $featured->title,
+            'location' => $featured->location,
+            'year' => $featured->year,
+            'credit' => $featured->credit ?: 'Featured Editorial',
+            'coordinates' => $featured->coordinates ?: '',
+            'image' => $featured->imageUrl(),
+        ];
     }
 
     /**
@@ -24,8 +46,18 @@ class PortfolioService
      */
     public function getColumns(): array
     {
-        $featured = $this->getFeatured();
-        $items = config('portfolio.items', []);
+        $databaseItems = $this->databaseItems();
+
+        if ($databaseItems === null) {
+            $featured = $this->getFeatured();
+            $items = config('portfolio.items', []);
+        } else {
+            $featured = [];
+            $items = $databaseItems
+                ->reject(fn (PortfolioItem $item): bool => $item->is_featured)
+                ->map(fn (PortfolioItem $item): array => $this->toPortfolioArray($item))
+                ->all();
+        }
 
         $columnA = array_values(array_filter(
             $items,
@@ -37,7 +69,7 @@ class PortfolioService
             fn (array $item): bool => ($item['column'] ?? 'a') === 'b'
         ));
 
-        if (App::environment(['local', 'testing', 'staging'])) {
+        if ($databaseItems === null && App::environment(['local', 'testing', 'staging'])) {
             $this->validatePortfolioData($featured, $columnA, $columnB);
         }
 
@@ -55,6 +87,41 @@ class PortfolioService
     public function getFounders(): array
     {
         return config('portfolio.founders', []);
+    }
+
+    /**
+     * Return database records when the portfolio table has been migrated.
+     * A null value means the table is not available yet; an empty collection is a valid empty portfolio.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, PortfolioItem>|null
+     */
+    private function databaseItems(): ?\Illuminate\Database\Eloquent\Collection
+    {
+        if (! Schema::hasTable('portfolio_items')) {
+            return null;
+        }
+
+        return PortfolioItem::query()
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function toPortfolioArray(PortfolioItem $item): array
+    {
+        return [
+            'id' => $item->id,
+            'title' => $item->title,
+            'location' => $item->location,
+            'year' => $item->year,
+            'column' => $item->column,
+            'image' => $item->imageUrl(),
+            'aspect' => $item->aspect,
+        ];
     }
 
     /**

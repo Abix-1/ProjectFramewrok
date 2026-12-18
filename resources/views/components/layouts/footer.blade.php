@@ -37,6 +37,21 @@
                     <li>
                         <a href="{{ route('founders') }}" class="hover:text-[var(--color-muted)] transition-colors">Founders</a>
                     </li>
+                    @auth
+                        <li>
+                            <a href="{{ route('admin.portfolio.index') }}" class="hover:text-[var(--color-muted)] transition-colors">Manage portfolio</a>
+                        </li>
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="hover:text-[var(--color-muted)] transition-colors">Log out</button>
+                            </form>
+                        </li>
+                    @else
+                        <li>
+                            <a href="{{ route('login') }}" class="hover:text-[var(--color-muted)] transition-colors">Studio login</a>
+                        </li>
+                    @endauth
                     <li>
                         <a href="#archive" class="hover:text-[var(--color-muted)] transition-colors">Archive</a>
                     </li>
